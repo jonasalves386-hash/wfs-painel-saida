@@ -24,6 +24,8 @@ function adaptFoniaRecord(record) {
       finalizado: record.finalizada === true,
       equipe,
       valor: equipe,
+      // Box editado/registrado no FONIA (saida_box) — fonte do BOX do painel.
+      box: text(record.box),
     },
   };
 }

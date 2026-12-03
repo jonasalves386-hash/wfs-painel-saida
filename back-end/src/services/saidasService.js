@@ -132,6 +132,7 @@ function normalizeFonia(record) {
     finalizado: Boolean(service.finalizado),
     equipe,
     valor: equipe,
+    box: String(service.box || '').trim(),
   };
 }
 
@@ -210,6 +211,8 @@ function publicFlight(flight, foniaRecord, pushbackRecord, restRecord, retiradaR
   // selectFlights. Provedores de equipe não podem simular esse sinal terminal.
   const pushReal = false;
   const fonia = normalizeFonia(foniaRecord);
+  // BOX vem do FONIA (mesmo registro das alterações de box); sem ele, cai na posição da Malha.
+  const box = fonia.box || flight.position || null;
   const pushback = normalizePushback(pushbackRecord);
   const retirada = normalizeRetirada(retiradaRecord);
   const qtu = normalizeService(restRecord, ['qtu', 'QTU']);
@@ -223,8 +226,8 @@ function publicFlight(flight, foniaRecord, pushbackRecord, restRecord, retiradaR
     std: flight.std,
     etd: flight.etd,
     horario: flight.operationalAt,
-    posicao: flight.position || null,
-    box: flight.position || null,
+    posicao: box,
+    box,
     status: pushReal ? 'REALIZADO' : (flight.status || null),
     pushOutReal: flight.pushOut,
     data: flight.date,

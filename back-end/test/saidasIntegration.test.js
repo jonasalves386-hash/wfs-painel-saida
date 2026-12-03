@@ -583,7 +583,7 @@ function foniaApiRecord(overrides = {}) {
 
 test('fonia: adapta equipe, na posição e ignora cancelado', () => {
   assert.deepEqual(adaptFoniaRecord(foniaApiRecord()).fonia, {
-    escalado: true, naPosicao: false, finalizado: false, equipe: 'BRAVO - T1', valor: 'BRAVO - T1',
+    escalado: true, naPosicao: false, finalizado: false, equipe: 'BRAVO - T1', valor: 'BRAVO - T1', box: '',
   });
   assert.equal(adaptFoniaRecord(foniaApiRecord({ na_posicao: true })).fonia.naPosicao, true);
   assert.equal(adaptFoniaRecord(foniaApiRecord({ cancelado: true })), null);
@@ -604,6 +604,19 @@ test('fonia: casa data + voo ("3210" com "LA 3210") e entrega a equipe', async (
   assert.equal(fonia.equipe, 'BRAVO - T1');
   assert.equal(result.meta.disponibilidade.fonia, 'disponivel');
   assert.equal(result.voos[0].servicos.qtu.indisponivel, true);
+});
+
+test('fonia: BOX vem do registro do FONIA; sem ele usa a posição da Malha', async () => {
+  const run = async (box) => {
+    const providers = {
+      malha: { getFlightsSnapshot: async () => [departure()] },
+      fonia: { isConfigured: () => true, getEscalados: async () => [adaptFoniaRecord(foniaApiRecord({ box }))] },
+      rest: { isConfigured: () => false, getDepartureServices: async () => [] },
+    };
+    return (await createSaidasService(providers, { error() {} }).getVoos({ date: '2026-09-29', now: AT_1500 })).voos[0];
+  };
+  assert.equal((await run('B12')).box, 'B12');
+  assert.equal((await run(null)).box, departure().position || null);
 });
 
 test('fonia: configuração lida de FONIA_API_URL e FONIA_API_KEY', () => {
