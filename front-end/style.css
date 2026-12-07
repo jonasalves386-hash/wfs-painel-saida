@@ -363,7 +363,7 @@ td.cell-svc.col-pending { background: transparent; }
 
 /* VERDE — ok / confirmado */
 .chip-verde {
-  background: #00ff0d;
+  background: #15803d; /* verde escuro: contraste ~5:1 com texto branco (legível na TV) */
   color: #ffffff;
 }
 
