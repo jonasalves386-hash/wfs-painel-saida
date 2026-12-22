@@ -107,9 +107,24 @@ function pushbackStatus(f) {
   return STATUS.CINZA;
 }
 
-// QTA, QTU e RETIRADA: aguardando conexão com a API -> sempre cinza.
-function qtuStatus() { return STATUS.CINZA; }
-function qtaStatus() { return STATUS.CINZA; }
+// QTU e QTA (API do WFS-QTUQTA, casada por data + voo de saída):
+// VERDE = caminhão concluiu o serviço.
+// AZUL = escalado ou em andamento (mostra o operador).
+// Sem escala: AMARELO<=30 | VERMELHO<=15 (SLA: iniciar até 15 min antes do STD) | CINZA fora da janela.
+function qtuQtaStatus(f, svc) {
+  const servico = f[svc];
+  if (vooEmPushReal(f)) return STATUS.VERDE;
+  if (!servico || servico.indisponivel) return STATUS.CINZA;
+  if (servico.finalizado) return STATUS.VERDE;
+  if (servico.escalado) return STATUS.AZUL;
+
+  const mins = minutesTo(f.t);
+  if (mins <= 15) return STATUS.VERMELHO;
+  if (mins <= 30) return STATUS.AMARELO;
+  return STATUS.CINZA;
+}
+function qtuStatus(f) { return qtuQtaStatus(f, 'qtu'); }
+function qtaStatus(f) { return qtuQtaStatus(f, 'qta'); }
 // RETIRADA: amarelo quando há retirada lançada (hr_retirada); sem retirada fica cinza.
 function retiradaStatus(f) { return f.retirada?.texto ? STATUS.AMARELO : STATUS.CINZA; }
 
@@ -150,6 +165,7 @@ function nomeEscalado(svc, f, st) {
   if (st === STATUS.CINZA) return '';
   if (svc === 'pushback' && f.pushback?.escalado) return nomeCurto(f.pushback.operador);
   if (svc === 'fonia' && f.fonia?.escalado) return String(f.fonia.equipe || '').trim();
+  if ((svc === 'qtu' || svc === 'qta') && f[svc]?.escalado) return nomeCurto(f[svc].valor);
   return '';
 }
 

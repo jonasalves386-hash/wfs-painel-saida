@@ -5,6 +5,7 @@ const { SigaClient } = require('./SigaClient');
 const { MalhaProvider } = require('./MalhaProvider');
 const { FoniaProvider } = require('./FoniaProvider');
 const { RestProvider } = require('./RestProvider');
+const { QtuQtaProvider } = require('./QtuQtaProvider');
 const { PushbackProvider } = require('./PushbackProvider');
 const { RetiradasProvider } = require('./RetiradasProvider');
 
@@ -45,11 +46,18 @@ function createProviders(env = process.env) {
       apiKey: env.RETIRADAS_API_TOKEN,
       timeoutMs,
     }),
-    rest: new RestProvider({
-      baseUrl: env.REST_API_BASE_URL,
-      token: env.REST_API_TOKEN,
-      timeoutMs,
-    }),
+    // QTU/QTA: API do WFS-QTUQTA quando configurada; senão o REST genérico antigo (vazio = linhas cinza).
+    rest: env.QTUQTA_API_URL
+      ? new QtuQtaProvider({
+        url: env.QTUQTA_API_URL,
+        apiKey: env.QTUQTA_API_KEY,
+        timeoutMs,
+      })
+      : new RestProvider({
+        baseUrl: env.REST_API_BASE_URL,
+        token: env.REST_API_TOKEN,
+        timeoutMs,
+      }),
   };
 }
 
